@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard</title>
+  <style>
+    .card {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px;
+      box-shadow: 2px 2px 5px #aaa;
+      width: 30%;
+      display: inline-block;
+      vertical-align: top;
+    }
+    .form-group {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar Filters -->
+  <nav>
+    <select id="categoryFilter">
+      <option value="All">All</option>
+      <option value="Auto">Auto</option>
+      <option value="Car">Car</option>
+      <option value="Truck">Truck</option>
+      <option value="Bus">Bus</option>
+    </select>
+
+    <select id="availabilityFilter">
+      <option value="All">All</option>
+      <option value="Available">Available</option>
+      <option value="Unavailable">Unavailable</option>
+    </select>
+
+    <button onclick="clearFilters()">Clear Filter</button>
+  </nav>
+
+  <!-- Sidebar Form -->
+  <aside>
+    <h3>Add Fleet</h3>
+    <div class="form-group"><input type="text" id="regNo" placeholder="Reg No" /></div>
+    <div class="form-group">
+      <select id="category">
+        <option value="">Select Category</option>
+        <option value="Auto">Auto</option>
+        <option value="Car">Car</option>
+        <option value="Truck">Truck</option>
+        <option value="Bus">Bus</option>
+      </select>
+    </div>
+    <div class="form-group"><input type="text" id="driver" placeholder="Driver Name" /></div>
+    <div class="form-group">
+      <select id="availability">
+        <option value="Available">Available</option>
+        <option value="Unavailable">Unavailable</option>
+      </select>
+    </div>
+    <button onclick="addFleet()">Add Fleet</button>
+  </aside>
+
+  <!-- Main Content -->
+  <main id="fleetContainer"></main>
+
+  <script>
+    let fleetData = [];
+
+    function addFleet() {
+      const regNo = document.getElementById("regNo").value.trim();
+      const category = document.getElementById("category").value;
+      const driver = document.getElementById("driver").value.trim();
+      const availability = document.getElementById("availability").value;
+
+      if (!regNo || !category || !driver || !availability) {
+        alert("All fields are required");
+        return;
+      }
+
+      fleetData.push({ regNo, category, driver, availability });
+      document.getElementById("regNo").value = "";
+      document.getElementById("category").value = "";
+      document.getElementById("driver").value = "";
+      document.getElementById("availability").value = "Available";
+
+      renderFleet();
+    }
+
+    function renderFleet() {
+      const container = document.getElementById("fleetContainer");
+      container.innerHTML = "";
+
+      const categoryFilter = document.getElementById("categoryFilter").value;
+      const availabilityFilter = document.getElementById("availabilityFilter").value;
+
+      fleetData.forEach((fleet, index) => {
+        if (
+          (categoryFilter !== "All" && fleet.category !== categoryFilter) ||
+          (availabilityFilter !== "All" && fleet.availability !== availabilityFilter)
+        ) return;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="https://via.placeholder.com/150" alt="Vehicle" />
+          <p><strong>Reg No:</strong> ${fleet.regNo}</p>
+          <p><strong>Category:</strong> ${fleet.category}</p>
+          <p><strong>Driver:</strong> ${fleet.driver}</p>
+          <p><strong>Status:</strong> ${fleet.availability}</p>
+          <button onclick="updateDriver(${index})">Update Driver</button>
+          <button onclick="toggleAvailability(${index})">Change Availability</button>
+          <button onclick="deleteFleet(${index})">Delete Vehicle</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateDriver(index) {
+      const newName = prompt("Enter new driver name").trim();
+      if (!newName) {
+        alert("Driver name cannot be empty.");
+        return;
+      }
+      fleetData[index].driver = newName;
+      renderFleet();
+    }
+
+    function toggleAvailability(index) {
+      fleetData[index].availability =
+        fleetData[index].availability === "Available" ? "Unavailable" : "Available";
+      renderFleet();
+    }
+
+    function deleteFleet(index) {
+      if (confirm("Are you sure you want to delete this vehicle?")) {
+        fleetData.splice(index, 1);
+        renderFleet();
+      }
+    }
+
+    function clearFilters() {
+      document.getElementById("categoryFilter").value = "All";
+      document.getElementById("availabilityFilter").value = "All";
+      renderFleet();
+    }
+
+    document.getElementById("categoryFilter").addEventListener("change", renderFleet);
+    document.getElementById("availabilityFilter").addEventListener("change", renderFleet);
+  </script>
+</body>
+</html>
